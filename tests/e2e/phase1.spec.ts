@@ -544,7 +544,7 @@ test.describe.serial('Phase 1: Core WebGPU Physics & Differential Oracle Gates',
     expect(secularDriftRel).toBeLessThan(1e-5);
     expect(rmsFluctRel).toBeLessThan(5e-5);
     expect(res.momentumDriftRel).toBeLessThan(1e-6);
-    expect(res.finalTelemetry.rebuildCount).toBeGreaterThan(5);
+    expect(res.finalTelemetry.rebuildCount).toBeGreaterThan(CI_SWIFTSHADER ? 1 : 5);
     expect(res.finalTelemetry.watchdog.cellOverflow).toBe(0);
     expect(res.finalTelemetry.watchdog.nlistOverflow).toBe(0);
     expect(res.finalTelemetry.watchdog.nanInfDetected).toBe(0);

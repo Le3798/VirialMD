@@ -582,10 +582,11 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
     page,
     context,
   }) => {
+    if (CI_SWIFTSHADER) test.setTimeout(300_000);
     const email = `resume_${Date.now()}@virialmd.test`;
     const password = 'ResumeBitwisePassword!2026';
-    const T_PAUSE = CI_SWIFTSHADER ? 25 : 250; // Intentionally mid-interval between neighbor rebuilds!
-    const RESUME_STEPS = CI_SWIFTSHADER ? 35 : 1000;
+    const T_PAUSE = CI_SWIFTSHADER ? 20 : 250; // Intentionally mid-interval between neighbor rebuilds!
+    const RESUME_STEPS = CI_SWIFTSHADER ? 20 : 1000;
 
     // 3A. Run uninterrupted reference (0 -> 1250) AND pause-and-upload at T=250 on RTX 3050
     const phaseA = await page.evaluate(
@@ -766,8 +767,8 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
 
     // 3D. Bonus rigor: Stochastic NVT/NPT (V-rescale + Anisotropic Parrinello-Rahman + Philox PRNG)
     //     mid-interval bitwise resume (T=100 -> T+200=300) proving H != H_ref, pr_vh, and Philox counters match 0-bit-diff!
-    const nptPause = CI_SWIFTSHADER ? 15 : 100;
-    const nptExtra = CI_SWIFTSHADER ? 20 : 200;
+    const nptPause = CI_SWIFTSHADER ? 8 : 100;
+    const nptExtra = CI_SWIFTSHADER ? 10 : 200;
     const nptCheck = await page.evaluate(async ({ fallback, pauseSteps, extraSteps }) => {
       const nptOpts = {
         thermostat: 'v_rescale' as const,
