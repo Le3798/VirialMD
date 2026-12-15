@@ -1,0 +1,18 @@
+name: Feature Request
+description: Propose a force-field term, analysis observable, parser feature, or UI improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Scientific or Workflow Motivation
+      description: What problem does this solve? Include literature references if proposing a physics algorithm.
+    validations:
+      required: true
+  - type: textarea
+    id: oracle_plan
+    attributes:
+      label: Differential Validation Plan (if applicable)
+      description: How should numerical accuracy be verified against GROMACS, LAMMPS, or MDAnalysis?
+    validations:
+      required: false

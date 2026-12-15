@@ -1,0 +1,41 @@
+{
+  "name": "virialmd",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source browser-based WebGPU Molecular Dynamics (MD) simulation and analysis platform",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Le3798/VirialMD.git"
+  },
+  "homepage": "https://github.com/Le3798/VirialMD#readme",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/ensure-wasm.mjs && pnpm --filter @virialmd/web dev",
+    "build:wasm": "pnpm --filter @virialmd/wasm-io build:wasm && pnpm --filter @virialmd/wasm-analysis build:wasm",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tests.json --noEmit",
+    "lint": "pnpm typecheck",
+    "oracle:phase1": "node tests/oracles/phase1_argon/run_oracles.mjs",
+    "oracle:phase2a": "node tests/oracles/phase2a_systems/run_oracles.mjs",
+    "oracle:phase2b": "node tests/oracles/phase2b_pme_triclinic/run_oracles.mjs",
+    "oracle:phase4": "node tests/oracles/phase4_analysis/run_oracles.mjs",
+    "test:phase1": "node tests/oracles/phase1_argon/run_oracles.mjs && playwright test tests/e2e/phase1.spec.ts",
+    "test:phase2a": "pnpm --filter @virialmd/wasm-io test:rust && pnpm --filter @virialmd/wasm-io build:wasm && node tests/oracles/phase2a_systems/run_oracles.mjs && playwright test tests/e2e/phase2a.spec.ts",
+    "test:phase2b": "pnpm --filter @virialmd/wasm-io test:rust && pnpm --filter @virialmd/wasm-io build:wasm && node tests/oracles/phase2b_pme_triclinic/run_oracles.mjs && playwright test tests/e2e/phase2b.spec.ts",
+    "test:phase3": "node tests/e2e/run_phase3.mjs",
+    "test:phase4": "node tests/e2e/run_phase4.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^22.10.0",
+    "@webgpu/types": "^0.1.64",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

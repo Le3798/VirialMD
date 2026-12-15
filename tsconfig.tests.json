@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "@webgpu/types", "vite/client"],
+    "noEmit": true,
+    "paths": {
+      "@virialmd/wgsl-physics": ["./packages/wgsl-physics/src/index.ts"],
+      "@virialmd/wasm-io": ["./packages/wasm-io/ts/index.ts"],
+      "@virialmd/wasm-analysis": ["./packages/wasm-analysis/ts/index.ts"],
+      "@virialmd/renderer": ["./packages/renderer/src/index.ts"],
+      "@virialmd/web/persistence": ["./apps/web/src/persistence/index.ts"]
+    }
+  },
+  "include": [
+    "playwright.config.ts",
+    "tests/e2e/**/*.ts"
+  ]
+}

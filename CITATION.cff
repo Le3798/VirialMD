@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "VirialMD: Open-Source Browser-Based WebGPU Molecular Dynamics Platform"
+message: "If you use VirialMD in scientific work, please cite it using this metadata."
+type: software
+authors:
+  - family-names: "Le"
+    given-names: "Ba Khoa"
+    alias: "Le3798"
+repository-code: "https://github.com/Le3798/VirialMD"
+url: "https://github.com/Le3798/VirialMD"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-15"
+keywords:
+  - molecular-dynamics
+  - webgpu
+  - wgsl
+  - computational-physics
+  - browser-simulation
+  - scientific-visualization

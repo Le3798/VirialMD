@@ -1,0 +1,142 @@
+:root {
+  --bg-canvas: #0b0e14;
+  --bg-panel: #10151f;
+  --bg-panel-elev: #151c29;
+  --bg-input: #0d111a;
+  --bg-hud: rgba(13, 18, 28, 0.82);
+  --border-subtle: #1f293b;
+  --border-strong: #2d3b54;
+  --text-primary: #e6edf7;
+  --text-secondary: #98a6be;
+  --text-muted: #66758f;
+  --accent-sky: #56b4e9;
+  --accent-amber: #e69f00;
+  --accent-emerald: #009e73;
+  --accent-vermilion: #d55e00;
+  --accent-magenta: #cc79a7;
+  --accent-blue: #0072b2;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: var(--bg-panel-elev);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 4px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+button:hover:not(:disabled) {
+  background: #1c2638;
+  border-color: var(--border-strong);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: #12456b;
+  border-color: #2c7bb6;
+  color: #f0f9ff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #195885;
+  border-color: var(--accent-sky);
+}
+
+button.active {
+  background: rgba(86, 180, 233, 0.16);
+  border-color: var(--accent-sky);
+  color: #e0f4ff;
+}
+
+button.danger {
+  background: rgba(213, 94, 0, 0.16);
+  border-color: rgba(213, 94, 0, 0.65);
+  color: #ffd6b8;
+}
+
+input,
+select {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 4px 7px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent-sky);
+}
+
+/* Crisp compact scrollbars for scientific panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #27344a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4f70;
+}
+
+/* Override uPlot defaults for dark scientific instrument aesthetic */
+.uplot {
+  font-family: var(--font-mono) !important;
+  color: var(--text-secondary) !important;
+}
+.u-legend {
+  font-size: 11px !important;
+  padding: 2px 4px !important;
+  font-variant-numeric: tabular-nums;
+}
+.u-series th,
+.u-series td {
+  padding: 1px 6px !important;
+}

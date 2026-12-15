@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a physics discrepancy, WebGPU shader/driver issue, or UI bug
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug, expected behavior, and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Preset or minimal input files (.gro/.top/.mdp or LAMMPS .data/.in) and parameters.
+    validations:
+      required: true
+  - type: textarea
+    id: gpu_diagnostics
+    attributes:
+      label: GPU Diagnostics JSON Bundle
+      description: Click the GPU Health Pill in VirialMD and select "Copy GPU Diagnostics", then paste the JSON here.
+      placeholder: |
+        {
+          "schemaVersion": 1,
+          "adapter": { ... },
+          "doubleFloatSelfTest": { ... },
+          "watchdog": { ... }
+        }
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: os_browser
+    attributes:
+      label: OS & Browser Version
+      placeholder: "Windows 11 / Chrome 134 / NVIDIA RTX 3050"
+    validations:
+      required: false

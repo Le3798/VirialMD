@@ -1,0 +1,19 @@
+{
+  "name": "@virialmd/wasm-analysis",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Rust/WASM trajectory observables matching MDAnalysis 2.9.0 conventions (g(r), MSD/D, RMSD/RMSF, Rg, H-bonds, SASA, Flyvbjerg-Petersen)",
+  "main": "./ts/index.ts",
+  "types": "./ts/index.ts",
+  "exports": {
+    ".": "./ts/index.ts"
+  },
+  "scripts": {
+    "build:wasm": "wasm-pack build --target web --out-dir pkg",
+    "test:rust": "cargo test",
+    "typecheck": "tsc --noEmit",
+    "build": "wasm-pack build --target web --out-dir pkg && tsc --noEmit"
+  }
+}

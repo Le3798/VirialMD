@@ -1,0 +1,30 @@
+{
+  "name": "@virialmd/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Svelte + Vite Viewport-First Scientific Workbench UI and Local-First Persistence",
+  "exports": {
+    "./persistence": "./src/persistence/index.ts"
+  },
+  "dependencies": {
+    "@virialmd/renderer": "workspace:*",
+    "@virialmd/wasm-analysis": "workspace:*",
+    "@virialmd/wasm-io": "workspace:*",
+    "@virialmd/wgsl-physics": "workspace:*",
+    "uplot": "^1.6.32"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@tsconfig/svelte": "^5.0.8",
+    "svelte": "^5.55.4",
+    "svelte-check": "^4.4.6"
+  },
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
+    "build": "vite build"
+  }
+}

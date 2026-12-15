@@ -1,0 +1,44 @@
+# Dependencies & builds
+node_modules/
+dist/
+build/
+pkg/
+target/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# Test & Playwright outputs
+playwright-report/
+test-results/
+blob-report/
+tests/oracles/phase1_argon/work/
+tests/oracles/phase1_argon/ref_data.json
+tests/oracles/phase1_argon/ref_forces.bin
+tests/oracles/phase1_argon/ref_init.bin
+tests/oracles/phase2a_systems/work/
+tests/oracles/phase2a_systems/ref_*.json
+tests/oracles/phase2a_systems/ref_*.bin
+tests/oracles/phase2b_pme_triclinic/work/
+tests/oracles/phase2b_pme_triclinic/ref_*.json
+tests/oracles/phase2b_pme_triclinic/ref_*.bin
+tests/oracles/phase4_analysis/ref_*.json
+
+# Local dev / Cloudflare Worker state
+.wrangler/
+.dev.vars
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+
+# Internal prompt & preflight planning artifacts (kept local)
+webgpu_md_platform_prompt.md
+PHASE_PROMPTS.md
+PREFLIGHT_SUMMARY.md
+

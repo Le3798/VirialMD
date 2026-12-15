@@ -1,0 +1,22 @@
+{
+  "name": "@virialmd/wasm-io",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Rust/WASM GROMACS & LAMMPS parsers, VMDCHK01 checkpoints, and VMDTRJ01 trajectory codecs",
+  "main": "./ts/index.ts",
+  "types": "./ts/index.ts",
+  "exports": {
+    ".": "./ts/index.ts"
+  },
+  "dependencies": {
+    "@virialmd/wgsl-physics": "workspace:*"
+  },
+  "scripts": {
+    "build:wasm": "wasm-pack build --target web --out-dir pkg",
+    "test:rust": "cargo test",
+    "typecheck": "tsc --noEmit",
+    "build": "wasm-pack build --target web --out-dir pkg && tsc --noEmit"
+  }
+}

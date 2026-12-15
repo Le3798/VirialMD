@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@virialmd/wgsl-physics": ["../wgsl-physics/src/index.ts"]
+    }
+  },
+  "include": ["ts/**/*.ts", "pkg/**/*.d.ts", "../wgsl-physics/src/wgsl.d.ts"]
+}

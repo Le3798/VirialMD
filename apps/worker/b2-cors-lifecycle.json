@@ -1,0 +1,25 @@
+{
+  "corsConfiguration": {
+    "CORSRules": [
+      {
+        "AllowedOrigins": ["https://your-virialmd-domain.example", "http://127.0.0.1:4173"],
+        "AllowedMethods": ["PUT", "HEAD"],
+        "AllowedHeaders": ["content-type", "content-md5", "x-amz-*"],
+        "ExposeHeaders": ["ETag"],
+        "MaxAgeSeconds": 3600
+      }
+    ]
+  },
+  "lifecycleConfiguration": {
+    "Rules": [
+      {
+        "ID": "abort-incomplete-multipart-24h",
+        "Status": "Enabled",
+        "Filter": { "Prefix": "" },
+        "AbortIncompleteMultipartUpload": {
+          "DaysAfterInitiation": 1
+        }
+      }
+    ]
+  }
+}

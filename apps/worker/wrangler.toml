@@ -1,0 +1,16 @@
+name = "virialmd-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "virialmd"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+B2_REGION = "us-west-004"
+B2_BUCKET = "virialmd-local"
+AI_MOCK_MODE = "true"
+# Production secrets (configure via `wrangler secret put` or local `.dev.vars` / `--var`):
+# JWT_SECRET, B2_ENDPOINT, B2_ACCESS_KEY_ID, B2_SECRET_ACCESS_KEY, ALLOWED_ORIGIN, AI_API_URL, AI_API_KEY
