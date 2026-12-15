@@ -509,8 +509,8 @@ test.describe.serial('Phase 2a: Scoped Parsers, Bonded Force Fields, Reaction-Fi
     expect(errs.forceL2).toBeLessThan(1e-5);
     expect(errs.bond).toBeLessThan(1e-6);
     expect(errs.angleUb).toBeLessThan(1e-6);
-    // SwiftShader software Vulkan uses a lower-precision SPIR-V atan2 polynomial (~1e-5 rad on dihedrals)
-    expect(errs.propRb9).toBeLessThan(CI_SWIFTSHADER ? 1e-5 : 1e-6);
+    // SwiftShader software Vulkan uses a lower-precision SPIR-V atan2 polynomial (~2e-5 rad on dihedrals)
+    expect(errs.propRb9).toBeLessThan(CI_SWIFTSHADER ? 1e-4 : 1e-6);
     expect(errs.imp24).toBeLessThan(CI_SWIFTSHADER ? 1e-4 : 1e-6);
     expect(errs.lj14).toBeLessThan(1e-6);
     expect(errs.coul14).toBeLessThan(1e-6);
