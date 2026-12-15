@@ -507,8 +507,10 @@ export class WebGPUMDEngine {
         ? { forceFallbackAdapter: true }
         : { powerPreference: 'high-performance' },
     );
-    if (!adapter && !options.preferFallback) {
-      adapter = await navigator.gpu.requestAdapter({ forceFallbackAdapter: true });
+    if (!adapter) {
+      adapter = await navigator.gpu.requestAdapter(
+        options.preferFallback ? {} : { forceFallbackAdapter: true },
+      );
     }
     if (!adapter) {
       throw new Error(

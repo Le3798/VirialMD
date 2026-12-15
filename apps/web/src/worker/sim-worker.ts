@@ -34,6 +34,7 @@ let lastRenderSubmitMs = 0;
 let batchesSinceRaf = 0;
 let waitingForRafSlot = false;
 let loadingSystem = false;
+let isFallbackAdapter = false;
 
 function post(msg: WorkerToWorkbenchMsg, transfer?: Transferable[]): void {
   if (transfer && transfer.length > 0) {
@@ -56,7 +57,8 @@ function ensureRenderLoop(): void {
     rafId = null;
     if (!renderer) return;
     const now = performance.now();
-    if (tabVisible && !loadingSystem && now - lastRenderSubmitMs >= 6.2) {
+    const minRenderSpacingMs = isFallbackAdapter ? 200 : 6.2;
+    if (tabVisible && !loadingSystem && now - lastRenderSubmitMs >= minRenderSpacingMs) {
       lastRafMs = now;
       lastRenderSubmitMs = now;
       batchesSinceRaf = 0;
@@ -184,10 +186,12 @@ self.onmessage = async (ev: MessageEvent<WorkbenchToWorkerMsg>) => {
           height: msg.height,
           dpr: msg.dpr,
         });
+        const diag = engine.getDiagnostics();
+        isFallbackAdapter = Boolean(diag.adapter.isFallbackAdapter);
         ensureRenderLoop();
         post({
           type: 'READY',
-          diagnostics: engine.getDiagnostics(),
+          diagnostics: diag,
           camera: renderer.getCameraSnapshot(),
         });
         break;

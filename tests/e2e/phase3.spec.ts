@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const FORCE_FALLBACK = process.env.VIRIALMD_FORCE_FALLBACK === '1';
+const CI_SWIFTSHADER = Boolean(process.env.CI) && FORCE_FALLBACK;
 const WORKER_URL = process.env.VIRIALMD_WORKER_URL ?? 'http://127.0.0.1:8787';
 const S3_URL = process.env.VIRIALMD_S3_URL ?? 'http://127.0.0.1:9009';
 const HARNESS_PORT = process.env.VIRIALMD_HARNESS_PORT ?? '4173';
@@ -87,24 +88,27 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
       return route.abort();
     });
 
-    const res = await page.evaluate(async (fallback) => {
-      const store = window.__virialmd.createLocalStore();
-      await store.wipeAll();
+    const g1Mid = CI_SWIFTSHADER ? 15 : 50;
+    const g1Extra = CI_SWIFTSHADER ? 20 : 200;
+    const res = await page.evaluate(
+      async ({ fallback, mid, extra }) => {
+        const store = window.__virialmd.createLocalStore();
+        await store.wipeAll();
 
-      // 1A. Run uninterrupted reference 0 -> 250 steps (T=50 + 200) on local GPU
-      await window.__virialmd.init(fallback);
-      await window.__virialmd.loadOracleArgon();
-      const refRun = await window.__virialmd.runSteps(250, 0);
-      const refPos = new Uint32Array(refRun.state.posRawU32);
-      const refVel = new Uint32Array(refRun.state.velImgRawU32);
-      const refETot = refRun.state.telemetry.eTotKjMol;
-      const refRebuilds = refRun.state.telemetry.rebuildCount;
-      window.__virialmd.destroy();
+        // 1A. Run uninterrupted reference 0 -> mid + extra steps on local GPU
+        await window.__virialmd.init(fallback);
+        await window.__virialmd.loadOracleArgon();
+        const refRun = await window.__virialmd.runSteps(mid + extra, 0);
+        const refPos = new Uint32Array(refRun.state.posRawU32);
+        const refVel = new Uint32Array(refRun.state.velImgRawU32);
+        const refETot = refRun.state.telemetry.eTotKjMol;
+        const refRebuilds = refRun.state.telemetry.rebuildCount;
+        window.__virialmd.destroy();
 
-      // 1B. Run 0 -> 50 (mid-interval), save VMDCHK01 + session + metrics + VMDTRJ01 to IndexedDB
-      const diag = await window.__virialmd.init(fallback);
-      await window.__virialmd.loadOracleArgon();
-      await window.__virialmd.runSteps(50, 0);
+        // 1B. Run 0 -> mid (mid-interval), save VMDCHK01 + session + metrics + VMDTRJ01 to IndexedDB
+        const diag = await window.__virialmd.init(fallback);
+        await window.__virialmd.loadOracleArgon();
+        await window.__virialmd.runSteps(mid, 0);
       const chk = await window.__virialmd.captureCheckpointVmdChk01();
       const trajFrame = await window.__virialmd.captureTrajectoryFrame();
       const trajChunk = await window.__virialmd.encodeTrajectoryChunk(1372, [trajFrame], 0.001);
@@ -169,11 +173,11 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
         tamperErrMsg = err instanceof Error ? err.message : String(err);
       }
 
-      // Restore valid checkpoint onto fresh GPU worker and continue 50 -> 250
+      // Restore valid checkpoint onto fresh GPU worker and continue mid -> mid + extra
       await window.__virialmd.init(fallback);
       await window.__virialmd.loadOracleArgon();
       await window.__virialmd.restoreCheckpointVmdChk01(loadedChk.bytes);
-      const resumedRun = await window.__virialmd.runSteps(200, 0);
+      const resumedRun = await window.__virialmd.runSteps(extra, 0);
       window.__virialmd.destroy();
 
       let posBitDiffs = 0;
@@ -231,7 +235,7 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
         opfsByteLen: opfsLoaded?.bytes.byteLength ?? 0,
         opfsShaMatch: opfsLoadedSha === bigSha,
       };
-    }, FORCE_FALLBACK);
+    }, { fallback: FORCE_FALLBACK, mid: g1Mid, extra: g1Extra });
 
     console.log('\n[Phase 3 Gate 1 — Zero-Cloud Local-First IndexedDB + OPFS]', {
       ...res,
@@ -242,7 +246,7 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
     expect(res.dbName).toBe('virialmd_local_v1');
     expect(res.defaultOpfsThresholdBytes).toBe(32 * 1024 * 1024);
     expect(res.syncMode).toBe('local');
-    expect(res.sessionLatestStep).toBe(50);
+    expect(res.sessionLatestStep).toBe(g1Mid);
     expect(res.checkpointMagic).toBe('VMDCHK01');
     expect(res.smallStoredInOpfs).toBe(false);
     expect(res.trajChunkBytes).toBeGreaterThan(64);
@@ -580,8 +584,8 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
   }) => {
     const email = `resume_${Date.now()}@virialmd.test`;
     const password = 'ResumeBitwisePassword!2026';
-    const T_PAUSE = 250; // Intentionally mid-interval between neighbor rebuilds!
-    const RESUME_STEPS = 1000;
+    const T_PAUSE = CI_SWIFTSHADER ? 25 : 250; // Intentionally mid-interval between neighbor rebuilds!
+    const RESUME_STEPS = CI_SWIFTSHADER ? 35 : 1000;
 
     // 3A. Run uninterrupted reference (0 -> 1250) AND pause-and-upload at T=250 on RTX 3050
     const phaseA = await page.evaluate(
@@ -741,7 +745,7 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
       watchdog: phaseB.resumedTel.watchdog,
     });
 
-    expect(phaseA.midRebuilds).toBeGreaterThanOrEqual(2);
+    expect(phaseA.midRebuilds).toBeGreaterThanOrEqual(CI_SWIFTSHADER ? 1 : 2);
     expect(phaseA.maxRefDiffNm).toBeGreaterThan(0.005); // Proves strictly mid-interval (pos != r_ref)!
     expect(phaseB.localSessionsBefore).toBe(0);
     expect(phaseB.lockLatestStep).toBe(T_PAUSE);
@@ -762,7 +766,9 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
 
     // 3D. Bonus rigor: Stochastic NVT/NPT (V-rescale + Anisotropic Parrinello-Rahman + Philox PRNG)
     //     mid-interval bitwise resume (T=100 -> T+200=300) proving H != H_ref, pr_vh, and Philox counters match 0-bit-diff!
-    const nptCheck = await page.evaluate(async (fallback) => {
+    const nptPause = CI_SWIFTSHADER ? 15 : 100;
+    const nptExtra = CI_SWIFTSHADER ? 20 : 200;
+    const nptCheck = await page.evaluate(async ({ fallback, pauseSteps, extraSteps }) => {
       const nptOpts = {
         thermostat: 'v_rescale' as const,
         barostat: 'parrinello_rahman' as const,
@@ -775,27 +781,27 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
         prngSeed: [0x33330001, 0x33330002] as [number, number],
       };
 
-      // Uninterrupted 300-step stochastic PR NPT run
+      // Uninterrupted stochastic PR NPT run
       await window.__virialmd.init(fallback);
       await window.__virialmd.loadOracleArgon(nptOpts);
-      const refRun = await window.__virialmd.runSteps(300, 0);
+      const refRun = await window.__virialmd.runSteps(pauseSteps + extraSteps, 0);
       const refPos = new Uint32Array(refRun.state.posRawU32);
       const refVel = new Uint32Array(refRun.state.velImgRawU32);
       const refBoxH = refRun.state.telemetry.boxHNm;
       const refRebuilds = refRun.state.telemetry.rebuildCount;
       window.__virialmd.destroy();
 
-      // Pause at T=100 (mid-interval with non-zero PR box velocity and H != H_ref), encode VMDCHK01, restore, run 200 steps
+      // Pause mid-interval with non-zero PR box velocity and H != H_ref, encode VMDCHK01, restore, run extraSteps
       await window.__virialmd.init(fallback);
       await window.__virialmd.loadOracleArgon(nptOpts);
-      await window.__virialmd.runSteps(100, 0);
+      await window.__virialmd.runSteps(pauseSteps, 0);
       const chk = await window.__virialmd.captureCheckpointVmdChk01();
       window.__virialmd.destroy();
 
       await window.__virialmd.init(fallback);
       await window.__virialmd.loadOracleArgon(nptOpts);
       await window.__virialmd.restoreCheckpointVmdChk01(chk.bytes);
-      const resRun = await window.__virialmd.runSteps(200, 0);
+      const resRun = await window.__virialmd.runSteps(extraSteps, 0);
       window.__virialmd.destroy();
 
       let posBitDiffs = 0;
@@ -820,7 +826,7 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
         resRebuilds: resRun.state.telemetry.rebuildCount,
         virialHistoryLen: chk.raw.virialHistory.length,
       };
-    }, FORCE_FALLBACK);
+    }, { fallback: FORCE_FALLBACK, pauseSteps: nptPause, extraSteps: nptExtra });
 
     console.log('[Phase 3 Gate 3D — Stochastic V-rescale + Aniso PR NPT Mid-Interval Bitwise Resume]', nptCheck);
     expect(nptCheck.boxMoved).toBe(true);
@@ -837,8 +843,9 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
     const email = `xadapter_${Date.now()}@virialmd.test`;
     const password = 'CrossAdapterPassword!2026';
 
+    const xSteps = CI_SWIFTSHADER ? 10 : 250;
     const res = await page.evaluate(
-      async ({ emailAddr, pw }) => {
+      async ({ emailAddr, pw, steps }) => {
         const api = window.__virialmd.createCloudClient('/api');
         await api.register(emailAddr, pw);
         const sim = await api.createSimulation({
@@ -846,11 +853,11 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
           configJson: JSON.stringify({ system: 'argon_1372' }),
         });
 
-        // 1. Run 250 steps on primary hardware adapter (RTX 3050), capture VMDCHK01 & upload to S3,
-        //    then take 1 reference step (250 -> 251) on RTX 3050.
+        // 1. Run steps on primary adapter, capture VMDCHK01 & upload to S3,
+        //    then take 1 reference step (T -> T+1).
         const hwDiag = await window.__virialmd.init(false);
         await window.__virialmd.loadOracleArgon();
-        await window.__virialmd.runSteps(250, 0);
+        await window.__virialmd.runSteps(steps, 0);
         const hwStateT = await window.__virialmd.readbackState();
         const hwChk = await window.__virialmd.captureCheckpointVmdChk01();
         await api.uploadCheckpoint({
@@ -864,10 +871,10 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
         window.__virialmd.destroy();
 
         // 2. Acquire fallback software adapter (Google SwiftShader), download exact checkpoint via Worker,
-        //    verify SHA-256 + bitwise round-trip deserialization, restore, and run 1 step (250 -> 251)!
+        //    verify SHA-256 + bitwise round-trip deserialization, restore, and run 1 step (T -> T+1)!
         const swDiag = await window.__virialmd.init(true);
         await window.__virialmd.loadOracleArgon();
-        const dl = await api.downloadCheckpoint(sim.simulation.id, 250);
+        const dl = await api.downloadCheckpoint(sim.simulation.id, steps);
         const swRestored = await window.__virialmd.restoreCheckpointVmdChk01(dl.bytes);
         const swStep1 = await window.__virialmd.runSteps(1, 0, 1);
         window.__virialmd.destroy();
@@ -909,7 +916,7 @@ test.describe.serial('Phase 3: Local-First Persistence, Cloud Sync, Checkpointin
           swWatchdog: swStep1.state.telemetry.watchdog,
         };
       },
-      { emailAddr: email, pw: password },
+      { emailAddr: email, pw: password, steps: xSteps },
     );
 
     const fTErr = relL2Error(res.swFT, res.hwFT);

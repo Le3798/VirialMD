@@ -4,7 +4,16 @@ const isLinux = process.platform === 'linux';
 const gpuArgs = [
   '--enable-unsafe-webgpu',
   '--ignore-gpu-blocklist',
-  ...(isLinux ? ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface'] : []),
+  ...(isLinux
+    ? [
+        '--use-angle=vulkan',
+        '--enable-features=Vulkan',
+        '--use-vulkan=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--disable-vulkan-surface',
+        '--disable-dev-shm-usage',
+      ]
+    : []),
 ];
 
 const harnessPort = Number(process.env.VIRIALMD_HARNESS_PORT ?? '4173');
