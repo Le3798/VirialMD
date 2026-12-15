@@ -448,14 +448,32 @@ def rel_frob_sym(w1: list[float], w2: list[float]) -> float:
     return float(np.linalg.norm(m1 - m2) / max(np.linalg.norm(m2), 1e-30))
 
 
+def _erfcinv(y: float) -> float:
+    """Pure-Python IEEE-754 f64 inverse complementary error function via stdlib math.erfc bisection."""
+    if not (0.0 < y < 2.0):
+        raise ValueError(f"erfcinv domain is (0, 2), got {y}")
+    if y == 1.0:
+        return 0.0
+    if y > 1.0:
+        return -_erfcinv(2.0 - y)
+    lo, hi = 0.0, 10.0
+    while math.erfc(hi) > y:
+        hi *= 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if math.erfc(mid) > y:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 # ==============================================================================
 # 1 & 2. Charged Solvated SPME (Neutral Ortho + Net-Charged +4e + Triclinic SPME)
 # ==============================================================================
 def generate_spme_charged_oracles() -> dict:
-    from scipy.special import erfcinv  # type: ignore
-
     rc = 0.9
-    beta = float(erfcinv(1e-5) / rc)
+    beta = float(_erfcinv(1e-5) / rc)
     grid = [32, 32, 32]
     results = {}
 

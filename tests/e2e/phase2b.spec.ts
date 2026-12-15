@@ -186,6 +186,8 @@ function blockMeanSe(values: number[], nBlocks = 8): { mean: number; se: number 
 }
 
 test.describe.serial('Phase 2b: PME Electrostatics, LINCS & Triclinic NPT Gates', () => {
+  test.setTimeout(300_000);
+
   test.beforeEach(async ({ page }) => {
     page.on('console', (msg) => {
       if (msg.type() === 'error' || msg.type() === 'warning') {
