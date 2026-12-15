@@ -16,7 +16,7 @@ concurrency:
 jobs:
   typecheck-rust-and-build:
     name: Typecheck, Rust Tests, WASM & Web Production Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -51,7 +51,7 @@ jobs:
 
   phase1-webgpu-oracle:
     name: Phase 1 — Core WebGPU Physics & GROMACS/LAMMPS Oracle
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [typecheck-rust-and-build]
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +80,7 @@ jobs:
 
   phase2-physics-suite:
     name: Phase 2a/2b — Parsers, Bonded, Constraints, SPME & Triclinic NPT
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [typecheck-rust-and-build]
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +110,7 @@ jobs:
 
   phase3-sync-and-resume:
     name: Phase 3 — Local-First IndexedDB/OPFS, Worker D1/S3 Sync & Resume
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [typecheck-rust-and-build]
     steps:
       - uses: actions/checkout@v4
@@ -139,7 +139,7 @@ jobs:
 
   phase4-analysis-and-workbench:
     name: Phase 4 — MDAnalysis Parity, 3D Workbench & AI Copilot (AI_MOCK_MODE=1)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [typecheck-rust-and-build]
     steps:
       - uses: actions/checkout@v4
