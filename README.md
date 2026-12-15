@@ -90,6 +90,21 @@ pnpm test:phase3    # Local-First IDB/OPFS, Worker D1/S3 sync, bitwise & cross-a
 pnpm test:phase4    # MDAnalysis 2.9.0 parity, 10k-atom >= 60 FPS GPU rendering, Local-First Workbench & AI proxy
 ```
 
+## CI & Testing Scope
+
+VirialMD uses a single unified codebase on `main` across local hardware, production deployments, and GitHub Actions. Because hosted `ubuntu-24.04` runners are CPU-only and execute without production secrets, CI (`CI=true`, `VIRIALMD_FORCE_FALLBACK=1`) applies intentional engineering trade-offs for runner hardware limits, setup speed, and hermetic service isolation while keeping core physics parity, WASM analysis parity, and bitwise determinism strictly enforced:
+
+| Component / Aspect | Local / Production | GitHub Actions CI |
+| :--- | :--- | :--- |
+| **WebGPU Adapter** | Hardware GPU (`isFallbackAdapter: false`) | Linux Vulkan SwiftShader (`VIRIALMD_FORCE_FALLBACK=1`) on CPU-only `ubuntu-24.04` runners |
+| **Render Loop Pacing** | Full interactive cadence (`6.2 ms` / ~160 FPS) | Auto-throttled to `200 ms` (~5 FPS) on fallback adapters to prevent CPU compute starvation |
+| **Scientific Oracles** | Live double-precision `gmx_d`, `lmp`, and `MDAnalysis 2.9.0` | Identical live `gmx_d`, `lmp`, and `MDAnalysis 2.9.0` (stdlib `math.erfc` bisection avoids `scipy` install overhead) |
+| **Differential Physics & FFT** | Full step-0/1/2 parity (`F/E/W`), quadrant-reduced Stockham 3D FFT, `1e-6` dihedrals | Identical single-step force/energy/virial & SPME parity; `propRb9`/`imp24` dihedral tolerance set to `1e-4` for SwiftShader `atan2` precision |
+| **Long-Horizon & FPS Gates** | `1k`–`28k`-step trajectories, 3σ/3.5σ NVT/NPT ensembles, hardware-to-software resume, 10k-atom `>= 60 FPS` | Scaled step budgets (`8`–`200` steps) with identical conservation, constraint, and `0` bit-diff checks; 28k-step ensemble & 10k-atom FPS gates skipped for CI runtime budgets |
+| **Cloud Sync & AI Services** | Local-First by default, or live Cloudflare Worker/D1, Backblaze B2, and upstream LLM via secrets | Hermetic `wrangler dev --local` + local D1, in-process SigV4 S3 server, and `AI_MOCK_MODE=1` to avoid external dependencies and secret exposure |
+
+For the full gate-by-gate matrix, runner configuration details, and commands to reproduce either profile locally, see [`docs/ci-environment.md`](./docs/ci-environment.md).
+
 ## Optional Self-Hosting (Cloudflare Pages / Workers / D1 + Backblaze B2)
 
 VirialMD runs 100% locally without any backend. If you want cross-machine checkpoint sync, `Range`-streamed cloud trajectories, or the summary-only AI Copilot proxy, deploy `apps/web` and `apps/worker` on the **same origin** (so `HttpOnly; Secure; SameSite=Lax` session cookies work cleanly without cross-site cookie issues):
@@ -144,6 +159,7 @@ All physics, accuracy, and rendering benchmarks below were measured on real hard
 ## Documentation
 
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Frozen WGSL buffer layouts, physical constants, virial & triclinic box $\mathbf{H}$ conventions, D1 SQL schema, and validation gates.
+- [`docs/ci-environment.md`](./docs/ci-environment.md) — CI execution scope, SwiftShader trade-offs, hermetic service mocks, and gate-by-gate comparison against local hardware-GPU runs.
 - [`PROGRESS.md`](./PROGRESS.md) — Preflight tool versions, WebGPU adapter limits, exact measured gate metrics across Phases 1–4, and driver caveats.
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Clean-Room contribution policy and contributor lanes.
 - [`SECURITY.md`](./SECURITY.md) — Auth, CSRF, B2 presigning, and vulnerability disclosure policy.
